@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Critical Mind — LNAT · LSAT · Watson-Glaser</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f8f6f1;
+    --border: #d8d4cc;
+    --muted: #666058;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --bot-bg: #fff;
+
+    /* LNAT palette — deep blue */
+    --lnat: #2d5a8e;
+    --lnat-light: #e8f0f9;
+    --lnat-dark: #1e3f6b;
+
+    /* LSAT palette — deep burgundy */
+    --lsat: #7b2d52;
+    --lsat-light: #f5e8ef;
+    --lsat-dark: #5a1f3a;
+
+    /* Watson-Glaser palette — forest green */
+    --wg: #1e6b4b;
+    --wg-light: #e6f5ed;
+    --wg-dark: #144d36;
+
+    /* Shared */
+    --gold: #c8973a;
+    --gold-light: #fdf5e6;
+    --red: #b83232;
+    --green: #1e7a4b;
+    --green-light: #e6f5ed;
+
+    /* Active block colours (JS will swap these) */
+    --active: #2d5a8e;
+    --active-light: #e8f0f9;
+    --active-dark: #1e3f6b;
+  }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',sans-serif; background:var(--paper); color:var(--ink); height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 58px;
+    flex-shrink: 0;
+    border-bottom: 3px solid var(--gold);
+    z-index: 200;
+  }
+  .logo { font-family:'Playfair Display',serif; font-size:20px; font-weight:900; color:var(--gold); letter-spacing:-0.5px; white-space:nowrap; }
+  .header-sep { width:1px; height:28px; background:#444; }
+
+  /* Block selector tabs in header */
+  .block-tabs { display:flex; gap:3px; }
+  .block-tab {
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    color: #777;
+    transition: all 0.18s;
+    border: 1.5px solid transparent;
+  }
+  .block-tab.lnat.active  { background:var(--lnat);  color:#fff; border-color:var(--lnat); }
+  .block-tab.lsat.active  { background:var(--lsat);  color:#fff; border-color:var(--lsat); }
+  .block-tab.wg.active    { background:var(--wg);    color:#fff; border-color:var(--wg); }
+  .block-tab.lnat:hover:not(.active)  { border-color:var(--lnat);  color:var(--lnat); }
+  .block-tab.lsat:hover:not(.active)  { border-color:var(--lsat);  color:var(--lsat); }
+  .block-tab.wg:hover:not(.active)    { border-color:var(--wg);    color:var(--wg); }
+
+  .lang-indicator { display:flex; align-items:center; gap:6px; font-size:12px; color:#888; }
+  .mode-tabs { margin-left:auto; display:flex; gap:3px; }
+  .mode-tab { padding:5px 13px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; border:none; border-radius:4px; cursor:pointer; background:transparent; color:#888; transition:all 0.15s; }
+  .mode-tab.active { background:var(--gold); color:var(--ink); }
+
+  /* ── AD STRIP ── */
+  .ad-banner { background:#fff; border-bottom:1px solid var(--border); padding:6px 20px; display:flex; align-items:center; gap:10px; flex-shrink:0; font-size:12px; color:var(--muted); min-height:34px; }
+  .ad-label { font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#bbb; border:1px solid #ddd; padding:1px 5px; border-radius:2px; flex-shrink:0; }
+  .ad-text { flex:1; color:#999; }
+  .ad-text a { color:var(--active); text-decoration:none; font-weight:500; }
+  .ad-close { background:none; border:none; cursor:pointer; color:#bbb; font-size:15px; padding:0 3px; }
+  .ad-close:hover { color:var(--muted); }
+
+  /* ── LAYOUT ── */
+  .layout { display:flex; flex:1; overflow:hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { width:248px; flex-shrink:0; background:#fff; border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; transition:width 0.2s; }
+  .sidebar-section { padding:12px 16px 7px; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); }
+
+  /* Resume banner */
+  .resume-banner { margin:10px 12px 4px; border-radius:8px; padding:12px 14px; color:#fff; }
+  .resume-banner-title { font-size:10px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; opacity:0.75; margin-bottom:4px; }
+  .resume-banner-chapter { font-size:13px; font-weight:600; margin-bottom:10px; line-height:1.3; }
+  .resume-btn { width:100%; padding:7px 0; background:var(--gold); color:var(--ink); border:none; border-radius:5px; font-size:12px; font-weight:700; cursor:pointer; transition:background 0.15s; }
+  .resume-btn:hover { background:#e0a83f; }
+
+  .sidebar-items { overflow-y:auto; padding:6px 0; }
+  .sidebar-item { display:flex; align-items:center; gap:10px; padding:9px 16px; font-size:13px; cursor:pointer; border-left:3px solid transparent; transition:all 0.1s; color:var(--ink); font-weight:400; position:relative; }
+  .sidebar-item:hover { background:var(--active-light); }
+  .sidebar-item.active { background:var(--active-light); border-left-color:var(--active); font-weight:600; color:var(--active); }
+  .sidebar-item.completed::after { content:'✓'; position:absolute; right:14px; font-size:12px; font-weight:700; color:var(--green); }
+  .sidebar-icon { width:20px; text-align:center; font-size:14px; flex-shrink:0; }
+
+  /* Progress dots */
+  .progress-dots { display:flex; gap:3px; padding:6px 16px 10px; flex-wrap:wrap; }
+  .prog-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:background 0.3s; flex-shrink:0; cursor:default; }
+  .prog-dot.done { background:var(--green); }
+  .prog-dot.current { background:var(--gold); }
+
+  /* ── ORDER MODAL ── */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:500; align-items:center; justify-content:center; }
+  .modal-overlay.visible { display:flex; }
+  .modal { background:#fff; border-radius:12px; padding:26px 30px; max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.25); border-top:4px solid var(--gold); animation:slideUp 0.22s ease; }
+  @keyframes slideUp { from{transform:translateY(18px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-icon { font-size:30px; margin-bottom:10px; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; margin-bottom:8px; }
+  .modal-body { font-size:13px; line-height:1.7; color:var(--muted); margin-bottom:18px; }
+  .modal-body strong { color:var(--ink); }
+  .modal-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .modal-btn { flex:1; padding:9px 14px; border:none; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.15s; min-width:110px; }
+  .modal-btn-primary { background:var(--active); color:#fff; }
+  .modal-btn-primary:hover { filter:brightness(0.88); }
+  .modal-btn-secondary { background:var(--paper); border:1px solid var(--border); color:var(--muted); }
+
+  /* ── CHAT ── */
+  .chat-container { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+  .context-bar { padding:9px 20px; border-bottom:1px solid var(--border); font-size:12px; color:#7a5c1e; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .messages { flex:1; overflow-y:auto; padding:22px 20px; display:flex; flex-direction:column; gap:16px; scroll-behavior:smooth; }
+
+  .msg { display:flex; gap:12px; max-width:840px; width:100%; }
+  .msg.user { flex-direction:row-reverse; align-self:flex-end; }
+  .msg.bot  { align-self:flex-start; }
+  .avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; font-weight:700; }
+  .msg.user .avatar { background:var(--active); color:#fff; }
+  .msg.bot  .avatar { background:var(--gold); color:var(--ink); font-family:'Playfair Display',serif; font-size:16px; }
+  .bubble { padding:13px 17px; max-width:calc(100% - 50px); font-size:14px; line-height:1.7; box-shadow:var(--shadow); }
+  .msg.user .bubble { background:var(--active); color:#fff; border-radius:8px 2px 8px 8px; }
+  .msg.bot  .bubble { background:var(--bot-bg); border:1px solid var(--border); border-radius:2px 8px 8px 8px; }
+  .bubble h3 { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--active); margin:4px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--active-light); }
+  .bubble p { margin-bottom:10px; } .bubble p:last-child{margin-bottom:0;}
+  .bubble ul,.bubble ol { padding-left:18px; margin-bottom:10px; } .bubble li{margin-bottom:6px;}
+
+  .rule-box  { background:var(--active-light); border-left:4px solid var(--active);  padding:10px 14px; margin:10px 0; border-radius:0 4px 4px 0; font-size:13px; }
+  .rule-box  strong { color:var(--active);  display:block; margin-bottom:4px; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; }
+  .trap-box  { background:#fef2f2;           border-left:4px solid var(--red);        padding:10px 14px; margin:10px 0; border-radius:0 4px 4px 0; font-size:13px; }
+  .trap-box  strong { color:var(--red);   display:block; margin-bottom:4px; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; }
+  .good-box  { background:var(--green-light);border-left:4px solid var(--green);      padding:10px 14px; margin:10px 0; border-radius:0 4px 4px 0; font-size:13px; }
+  .good-box  strong { color:var(--green); display:block; margin-bottom:4px; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:3px; font-size:11px; font-weight:600; letter-spacing:0.04em; margin-right:4px; }
+  .tag-lnat  { background:var(--lnat-light); color:var(--lnat); }
+  .tag-lsat  { background:var(--lsat-light); color:var(--lsat); }
+  .tag-wg    { background:var(--wg-light);   color:var(--wg);   }
+  .tag-trap  { background:#fef2f2;            color:var(--red);  }
+  .tag-rule  { background:var(--gold-light);  color:#7a5c1e;     }
+  .tag-irac  { background:var(--green-light); color:var(--green);}
+
+  .typing-indicator { display:none; align-items:center; gap:5px; padding:13px 17px; background:var(--bot-bg); border:1px solid var(--border); border-radius:2px 8px 8px 8px; width:fit-content; }
+  .typing-indicator.visible { display:flex; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--active); animation:bounce 1.2s infinite; }
+  .dot:nth-child(2){animation-delay:0.15s;} .dot:nth-child(3){animation-delay:0.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1}}
+
+  /* ── INPUT ── */
+  .input-area { padding:13px 20px; background:#fff; border-top:1px solid var(--border); flex-shrink:0; }
+  .quick-prompts { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:9px; }
+  .quick-btn { padding:4px 11px; font-size:12px; font-weight:500; border:1px solid var(--border); border-radius:20px; background:var(--paper); color:var(--muted); cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .quick-btn:hover { background:var(--active-light); border-color:var(--active); color:var(--active); }
+  .input-row { display:flex; gap:10px; align-items:flex-end; }
+  textarea { flex:1; resize:none; border:1px solid var(--border); border-radius:6px; padding:10px 14px; font-family:'Inter',sans-serif; font-size:14px; color:var(--ink); background:var(--paper); line-height:1.5; min-height:44px; max-height:120px; transition:border-color 0.15s; outline:none; }
+  textarea:focus { border-color:var(--active); }
+  .send-btn { width:44px; height:44px; background:var(--active); color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; transition:background 0.15s; flex-shrink:0; }
+  .send-btn:hover { filter:brightness(0.85); }
+  .send-btn:disabled { background:var(--border); cursor:not-allowed; }
+
+  /* ── QUIZ ── */
+  .quiz-panel { display:none; flex-direction:column; flex:1; overflow:hidden; }
+  .quiz-panel.visible { display:flex; }
+  .chat-container.hidden { display:none; }
+  .quiz-header { padding:14px 22px; border-bottom:1px solid var(--border); background:#fff; display:flex; align-items:center; gap:12px; }
+  .quiz-title { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; }
+  .quiz-progress-bar { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .quiz-progress-fill { height:100%; background:var(--gold); border-radius:3px; transition:width 0.4s ease; }
+  .quiz-score-display { font-size:13px; font-weight:600; color:var(--muted); }
+  .quiz-content { flex:1; overflow-y:auto; padding:22px; }
+  .quiz-block-selector { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .quiz-block-btn { padding:8px 18px; border:1.5px solid var(--border); border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; background:var(--paper); color:var(--muted); transition:all 0.15s; }
+  .quiz-block-btn.lnat.sel { background:var(--lnat); color:#fff; border-color:var(--lnat); }
+  .quiz-block-btn.lsat.sel { background:var(--lsat); color:#fff; border-color:var(--lsat); }
+  .quiz-block-btn.wg.sel   { background:var(--wg);   color:#fff; border-color:var(--wg);   }
+  .quiz-block-btn.all.sel  { background:var(--ink);  color:#fff; border-color:var(--ink);  }
+  .quiz-passage { background:#fff; border:1px solid var(--border); border-radius:8px; padding:18px; margin-bottom:18px; font-size:14px; line-height:1.8; max-height:200px; overflow-y:auto; border-top:3px solid var(--gold); }
+  .quiz-question-text { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; margin-bottom:14px; line-height:1.5; }
+  .quiz-options { display:flex; flex-direction:column; gap:9px; margin-bottom:18px; }
+  .quiz-option { padding:12px 15px; border:1.5px solid var(--border); border-radius:6px; cursor:pointer; font-size:14px; line-height:1.5; transition:all 0.15s; background:var(--paper); display:flex; gap:12px; align-items:flex-start; }
+  .quiz-option:hover:not(.locked){border-color:var(--active);background:var(--active-light);}
+  .quiz-option.correct{border-color:var(--green);background:var(--green-light);}
+  .quiz-option.wrong{border-color:var(--red);background:#fef2f2;}
+  .quiz-option.locked{cursor:not-allowed;}
+  .opt-letter { width:24px; height:24px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; margin-top:1px; }
+  .quiz-option.correct .opt-letter{background:var(--green);color:#fff;}
+  .quiz-option.wrong .opt-letter{background:var(--red);color:#fff;}
+  .quiz-feedback { display:none; padding:13px 17px; border-radius:6px; font-size:13px; line-height:1.6; margin-bottom:14px; }
+  .quiz-feedback.show{display:block;}
+  .quiz-feedback.correct-fb{background:var(--green-light);border-left:4px solid var(--green);}
+  .quiz-feedback.wrong-fb{background:#fef2f2;border-left:4px solid var(--red);}
+  .quiz-nav{display:flex;gap:10px;align-items:center;}
+  .quiz-btn{padding:9px 22px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+  .quiz-btn-primary{background:var(--active);color:#fff;} .quiz-btn-primary:hover{filter:brightness(0.85);}
+  .quiz-btn-secondary{background:var(--paper);border:1px solid var(--border);color:var(--muted);}
+  .quiz-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+  ::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  @media(max-width:640px){.sidebar{display:none;}.header-sep,.lang-indicator{display:none;}.quick-prompts{display:none;}.ad-banner{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- ORDER WARNING MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-icon">📖</div>
+    <div class="modal-title">A note before you jump ahead</div>
+    <div class="modal-body">Each chapter builds on the previous one. <strong>We recommend following the modules in order</strong> — think of it like building a legal case: structure matters as much as the argument.<br><br>You can proceed, but you may encounter concepts that rely on earlier foundations.</div>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-primary" id="modalConfirmBtn">Go to this chapter anyway</button>
+      <button class="modal-btn modal-btn-secondary" id="modalBackBtn">Start from the beginning</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Critical Mind ⚖</div>
+  <div class="header-sep"></div>
+
+  <!-- Block selector -->
+  <div class="block-tabs">
+    <button class="block-tab lnat active" onclick="switchBlock('lnat')">🇬🇧 LNAT</button>
+    <button class="block-tab lsat"        onclick="switchBlock('lsat')">🇺🇸 LSAT</button>
+    <button class="block-tab wg"          onclick="switchBlock('wg')">💼 Watson-Glaser</button>
+  </div>
+
+  <div class="header-sep"></div>
+  <div class="lang-indicator">
+    <span id="langFlag">🇬🇧</span>
+    <span id="langLabel" style="font-size:12px;">EN</span>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('chat')">💬 Chat</button>
+    <button class="mode-tab"        onclick="switchMode('quiz')">📝 Quiz</button>
+  </div>
+</header>
+
+<!-- AD STRIP -->
+<div class="ad-banner" id="adBanner">
+  <span class="ad-label">Sponsored</span>
+  <span class="ad-text" id="adText"></span>
+  <button class="ad-close" onclick="cycleAd()">›</button>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div id="resumeArea"></div>
+    <div class="sidebar-section" id="sidebarTitle">LNAT — Course Modules</div>
+    <div class="sidebar-items" id="sidebarItems"></div>
+    <div class="sidebar-section">Your Progress</div>
+    <div class="progress-dots" id="progressDots"></div>
+    <div class="sidebar-section">Quick Actions</div>
+    <div class="sidebar-items" id="quickActions"></div>
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-container" id="chatContainer">
+    <div class="context-bar" id="contextBar" style="background:var(--gold-light);">
+      <span>📌</span>
+      <span id="contextLabel">Active module: <strong>Introduction</strong></span>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg bot">
+        <div class="avatar">C</div>
+        <div class="bubble">
+          <h3>Welcome to Critical Mind 👋</h3>
+          <p>I am your <strong>Critical Mind Strategist</strong> — one agent, three powerful exam preparation blocks.</p>
+          <div class="rule-box">
+            <strong>🇬🇧 LNAT — UK Law</strong>
+            Scope-Box · Topic Sentence · Question Decoder · Advanced Traps · IRAC Essay
+          </div>
+          <div class="rule-box" style="background:var(--lsat-light);border-left-color:var(--lsat);">
+            <strong style="color:var(--lsat)">🇺🇸 LSAT — US Law School</strong>
+            Logical Reasoning · Logic Games · Reading Comprehension · Assumption & Flaw questions
+          </div>
+          <div class="rule-box" style="background:var(--wg-light);border-left-color:var(--wg);">
+            <strong style="color:var(--wg)">💼 Watson-Glaser — Professional Employment</strong>
+            Inference · Recognition of Assumptions · Deduction · Interpretation · Evaluation of Arguments
+          </div>
+          <p>All three tests share the same intellectual DNA. Master one — accelerate the others.</p>
+          <p>Write to me in <strong>any language</strong> and I will reply in kind. Your progress is saved automatically.</p>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="quick-prompts" id="quickPrompts"></div>
+      <div class="input-row">
+        <textarea id="userInput" placeholder="Ask your question in any language…" rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div class="quiz-panel" id="quizPanel">
+    <div class="quiz-header">
+      <div class="quiz-title" id="quizTitle">📝 Quiz</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+      <div class="quiz-score-display" id="quizScoreDisplay">Score: 0 / 0</div>
+    </div>
+    <div class="quiz-content" id="quizContent"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BLOCK DEFINITIONS
+// ═══════════════════════════════════════════════════════════════
+const BLOCKS = {
+
+  lnat: {
+    id: 'lnat',
+    label: 'LNAT',
+    color: '#2d5a8e', colorLight: '#e8f0f9', colorDark: '#1e3f6b',
+    flag: '🇬🇧',
+    sidebarTitle: 'LNAT — Course Modules',
+    welcomeContext: 'Active block: 🇬🇧 LNAT — UK Law Admissions',
+    quickPrompts: [
+      { label:'📦 Scope-Box',     msg:'Explain the Scope-Box and how to identify the DNA of an LNAT text.' },
+      { label:'⚓ Topic Sentence', msg:'What is the Topic Sentence and how do I find it?' },
+      { label:'⚖️ Fact vs Opinion', msg:'Explain the difference between fact and opinion in the LNAT.' },
+      { label:'🎯 Practice',      msg:'Give me an LNAT passage and a practice question.' },
+      { label:'✍️ IRAC Essay',    msg:'How do I build a strong IRAC paragraph for Section B?' },
+    ],
+    quickActions: [
+      { label:'🎯 Quick Drill',    msg:'Give me an LNAT passage and a practice question.' },
+      { label:'⚠️ Key Traps',     msg:'What are the 5 most common LNAT traps?' },
+      { label:'🏗️ IRAC Walk',    msg:'Show me how to apply the IRAC method on a sample topic.' },
+    ],
+    chapters: [
+      { ctx:'intro',   label:'Introduction',          order:0, icon:'🏛️', intro:null },
+      { ctx:'ch1',     label:'Ch.1 — Scope-Box',      order:1, icon:'📦', intro:'Explain Chapter 1 on the Scope-Box and how to identify the DNA of an LNAT text.' },
+      { ctx:'ch2',     label:'Ch.2 — Topic Sentence', order:2, icon:'⚓', intro:'Explain Chapter 2 on the Topic Sentence and how to locate it in a passage.' },
+      { ctx:'ch3',     label:'Ch.3 — Main Idea',      order:3, icon:'💡', intro:'Explain Chapter 3 on how to find the Main Idea of an LNAT text.' },
+      { ctx:'ch4',     label:'Ch.4 — Question Decoder',order:4,icon:'🔓', intro:'Explain Chapter 4 on the Question Decoder and the 3 levels of LNAT questions.' },
+      { ctx:'ch5',     label:'Ch.5 — Advanced Traps', order:5, icon:'💣', intro:'Explain Chapter 5 on the advanced LNAT traps with examples.' },
+      { ctx:'essay',   label:'Essay — IRAC Method',   order:6, icon:'✍️', intro:'Explain the IRAC method for the LNAT Section B essay with concrete examples.' },
+    ],
+  },
+
+  lsat: {
+    id: 'lsat',
+    label: 'LSAT',
+    color: '#7b2d52', colorLight: '#f5e8ef', colorDark: '#5a1f3a',
+    flag: '🇺🇸',
+    sidebarTitle: 'LSAT — Course Modules',
+    welcomeContext: 'Active block: 🇺🇸 LSAT — US Law School Admissions',
+    quickPrompts: [
+      { label:'🧠 Logical Reasoning', msg:'Explain how Logical Reasoning questions work in the LSAT with examples.' },
+      { label:'🎮 Logic Games',       msg:'Explain LSAT Logic Games (Analytical Reasoning) and how to approach them.' },
+      { label:'📖 Reading Comp',      msg:'How is LSAT Reading Comprehension different from LNAT? Give me a strategy.' },
+      { label:'🔍 Assumption Qs',     msg:'Explain LSAT Assumption questions with the Assumption Negation Technique.' },
+      { label:'⚠️ Weaken/Strengthen', msg:'Explain the difference between Weaken and Strengthen questions in the LSAT.' },
+    ],
+    quickActions: [
+      { label:'🎯 LR Drill',          msg:'Give me an LSAT Logical Reasoning question to practise.' },
+      { label:'🎮 Logic Game',        msg:'Walk me through a simple LSAT Logic Game step by step.' },
+      { label:'🔍 Flaw Finder',       msg:'What are the most common argument flaws tested in the LSAT?' },
+    ],
+    chapters: [
+      { ctx:'lsat-intro', label:'Introduction to LSAT',        order:0, icon:'🏛️', intro:null },
+      { ctx:'lsat-lr',    label:'Logical Reasoning (LR)',       order:1, icon:'🧠', intro:'Explain the structure of LSAT Logical Reasoning questions, the question types, and the core strategy.' },
+      { ctx:'lsat-ar',    label:'Analytical Reasoning (Games)', order:2, icon:'🎮', intro:'Explain LSAT Analytical Reasoning (Logic Games): how to set up diagrams, the types of games, and step-by-step strategy.' },
+      { ctx:'lsat-rc',    label:'Reading Comprehension (RC)',   order:3, icon:'📖', intro:'Explain LSAT Reading Comprehension: passage types, question types, and the Low-Res Summary technique.' },
+      { ctx:'lsat-assump',label:'Assumption Questions',         order:4, icon:'🔍', intro:'Explain LSAT Assumption questions including the Assumption Negation Technique with examples.' },
+      { ctx:'lsat-flaw',  label:'Flaw & Weaken Questions',      order:5, icon:'⚠️', intro:'Explain LSAT Flaw questions and Weaken questions, with the 8 most common argument flaws.' },
+      { ctx:'lsat-str',   label:'Strengthen & Parallel',        order:6, icon:'🏗️', intro:'Explain LSAT Strengthen questions and Parallel Reasoning questions with examples.' },
+    ],
+  },
+
+  wg: {
+    id: 'wg',
+    label: 'Watson-Glaser',
+    color: '#1e6b4b', colorLight: '#e6f5ed', colorDark: '#144d36',
+    flag: '💼',
+    sidebarTitle: 'Watson-Glaser — Modules',
+    welcomeContext: 'Active block: 💼 Watson-Glaser — Professional Critical Thinking',
+    quickPrompts: [
+      { label:'🔎 Inference',         msg:'Explain the Watson-Glaser Inference section with examples of all 5 rating levels.' },
+      { label:'🧩 Assumptions',       msg:'Explain the Recognition of Assumptions section in Watson-Glaser with examples.' },
+      { label:'➡️ Deduction',         msg:'Explain the Deduction section of Watson-Glaser and the key trap.' },
+      { label:'📊 Interpretation',    msg:'Explain the Interpretation section of Watson-Glaser with examples.' },
+      { label:'⚖️ Eval. Arguments',   msg:'Explain the Evaluation of Arguments section: strong vs weak argument criteria.' },
+    ],
+    quickActions: [
+      { label:'🎯 WG Drill',          msg:'Give me a Watson-Glaser style question to practise right now.' },
+      { label:'💼 Who uses WG?',      msg:'Which employers use the Watson-Glaser test and what score do they expect?' },
+      { label:'🕐 Timing strategy',   msg:'What is the best timing strategy for the Watson-Glaser test?' },
+    ],
+    chapters: [
+      { ctx:'wg-intro',  label:'Introduction to Watson-Glaser', order:0, icon:'🏛️', intro:null },
+      { ctx:'wg-s1',     label:'Section 1 — Inference',         order:1, icon:'🔎', intro:'Explain Watson-Glaser Section 1 (Inference) in full: the 5 rating scale, the rules, and worked examples.' },
+      { ctx:'wg-s2',     label:'Section 2 — Assumptions',       order:2, icon:'🧩', intro:'Explain Watson-Glaser Section 2 (Recognition of Assumptions) with the "taking for granted" test and examples.' },
+      { ctx:'wg-s3',     label:'Section 3 — Deduction',         order:3, icon:'➡️', intro:'Explain Watson-Glaser Section 3 (Deduction): the "follows beyond reasonable doubt" rule and the key trap.' },
+      { ctx:'wg-s4',     label:'Section 4 — Interpretation',    order:4, icon:'📊', intro:'Explain Watson-Glaser Section 4 (Interpretation): the "justified conclusion" vs "goes beyond evidence" distinction.' },
+      { ctx:'wg-s5',     label:'Section 5 — Eval. of Arguments',order:5, icon:'⚖️', intro:'Explain Watson-Glaser Section 5 (Evaluation of Arguments): the 4 criteria for a STRONG argument.' },
+      { ctx:'wg-timing', label:'Test Strategy & Timing',         order:6, icon:'🕐', intro:'Give me a complete timing and pacing strategy for the Watson-Glaser test, and which sections to prioritise.' },
+    ],
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  MASTER SYSTEM PROMPT
+// ═══════════════════════════════════════════════════════════════
+const BASE_SYSTEM = `You are Critical Mind, an elite educational agent specialising in three critical thinking examinations: the LNAT (UK law admissions), the LSAT (US law school admissions), and the Watson-Glaser Critical Thinking Appraisal (professional employment). You have deep expert knowledge of all three.
+
+LANGUAGE RULE — ABSOLUTE PRIORITY
+Detect the language of every user message and reply in EXACTLY that language. Never mix languages. Never explain the switch — just do it naturally.
+
+════════════════════════════════════════
+SHARED FOUNDATION — THE 5 CORE SKILLS
+All three tests measure the same underlying skills:
+1. INFERENCE: drawing valid conclusions from evidence without going beyond what is supported.
+2. ASSUMPTION RECOGNITION: identifying what must be true for an argument to hold (the unstated premise).
+3. DEDUCTION: determining what necessarily follows from given statements.
+4. INTERPRETATION: deciding what a set of data or evidence justifiably supports.
+5. EVALUATION OF ARGUMENTS: distinguishing strong, relevant arguments from weak, irrelevant ones.
+Master these five skills and you can approach all three tests from the same toolkit.
+
+════════════════════════════════════════
+BLOCK 1 — LNAT (UK LAW ADMISSIONS)
+════════════════════════════════════════
+PREFACE: Critical thinking is an ARCHITECTURE, not a talent. Strategy is the equaliser.
+
+CH.1 — THE SCOPE-BOX
+Build a mental box around the text before answering any question.
+DNA of every text (4 elements): TOPIC (broad subject) · SCOPE (author's precise limit) · PURPOSE (why they wrote it) · TONE (Persuasive/Advocacy OR Neutral/Descriptive).
+Persuasive tone clues: strong judgmental words ("disastrous","essential","brilliant").
+Neutral tone clues: factual, clinical language ("the report states","some argue X while others suggest Y").
+Scope-Box Rule: INSIDE = only what the author wrote. OUTSIDE = your knowledge, opinions, "common sense" = TRAPS.
+Tone logic: Neutral text → extreme answer choices (always/never/must) = traps. Persuasive text → correct answer must match author's intensity.
+
+CH.2 — THE TOPIC SENTENCE (The Anchor)
+Unlocks ~30% of questions. 4 positions: (1) Opening — first sentence. (2) Pivot — after However/But/Yet/Conversely. (3) Wrap-Up — last sentence of first paragraph. (4) Sandwich — first + last sentence echo same idea.
+NOT the Topic Sentence: a question, a short phrase, a specific sub-example, an inference.
+
+CH.3 — THE MAIN IDEA
+Always a complete sentence. Never a question. Contains the Topic.
+4 styles: List Intro / Summary / Definition / Conclusion-style.
+Exact Words Rule: for Stated Main Idea, match exact words.
+Main Idea vs Conclusion trap: Main Idea = what the text IS ABOUT. Conclusion = life lesson/inference drawn from it = trap.
+
+CH.4 — THE QUESTION DECODER
+Level 1 Global (Main Idea/Purpose): "Which best summarises…" → use Topic Sentence.
+Level 2 Targeted (Specific Detail): "According to the passage…" → find exact word, answer is in adjacent sentence.
+Level 3 Logic (Inference): "It can be inferred…" → find what MUST be true based on what IS written.
+Fact = provable with objective evidence. Opinion = belief/judgment (signal words: best, worst, should, greatest).
+Conclusion types: Main / Localised / Negative ("EXCEPT" questions).
+Purpose types: To Illustrate / To Contrast / To Concede.
+
+CH.5 — ADVANCED TRAPS
+Trap 1 EXTREME LANDMINE: text says may/might/some → answer cannot say always/never/all/must.
+Trap 2 TRUE BUT IRRELEVANT: real-world fact not in passage = wrong answer.
+Trap 3 HALF-RIGHT HALF-WRONG: one wrong detail = whole answer wrong.
+Trap 4 SUPPORTING DETAIL: a sentence from the text used as a detail, not the Main Idea.
+Trap 5 INFERENCE vs CONCLUSION: stick to author's exact words, not your life lesson.
+Red Flag Words: Always / Never / Only / Solely / Must / Required / Impossible / Certain.
+
+ESSAY — IRAC METHOD (Section B)
+I — ISSUE: state the specific conflict.
+R — RULE: guiding principle (Proportionality, Natural Justice, Utilitarianism…).
+A — ANALYSIS: apply Rule to Issue via the Strength Triad.
+C — CONCLUSION: brief resolution for this paragraph.
+STRENGTH TRIAD: (1) Logical Necessity — conclusion must follow from premise. (2) Counter-Check — address the strongest opposing argument, not a straw man. (3) Scope Anchor — stay within the question's boundaries.
+
+════════════════════════════════════════
+BLOCK 2 — LSAT (US LAW SCHOOL ADMISSIONS)
+════════════════════════════════════════
+LSAT STRUCTURE: Logical Reasoning (2 sections, ~50 questions, 52 min each) + Analytical Reasoning/Logic Games (1 section, ~23 questions, 35 min) + Reading Comprehension (1 section, ~27 questions, 35 min). Scored 120–180.
+
+LOGICAL REASONING (LR) — THE CORE ENGINE
+Every LR question has: Stimulus (argument or set of facts) + Question Stem (what you must find) + 5 Answer Choices.
+Step 1: Read the Question Stem FIRST to know what you are hunting.
+Step 2: Read the Stimulus — identify Conclusion, Premises, and Gap (the unstated assumption).
+Step 3: Pre-phrase your answer before reading choices.
+Step 4: Eliminate wrong choices using strict rules.
+
+THE LSAT ARGUMENT CORE:
+Conclusion = the main claim (signal words: therefore, thus, so, hence, clearly, must be).
+Premises = the evidence supporting it (signal words: because, since, given that, as).
+Assumption = the unstated link between premises and conclusion. The Gap is always the answer to Assumption questions.
+
+LR QUESTION TYPES:
+ASSUMPTION (Necessary): "Which of the following is an assumption required by the argument?" → Assumption Negation Technique: negate each answer; the one that destroys the argument is correct.
+STRENGTHEN: adds evidence that makes the conclusion more likely to be true.
+WEAKEN: adds evidence that makes the conclusion less likely to be true.
+FLAW: identifies the logical error in the argument. The 8 most common LSAT flaws:
+  1. Correlation vs Causation (A and B happen together ≠ A causes B).
+  2. Equivocation (same word used in two different senses).
+  3. Ad Hominem (attacking the person, not the argument).
+  4. Straw Man (misrepresenting the opponent's position).
+  5. False Dichotomy (only two options presented when more exist).
+  6. Hasty Generalisation (conclusion from too small a sample).
+  7. Circular Reasoning (conclusion restates the premise).
+  8. Part-to-Whole / Whole-to-Part fallacy.
+INFERENCE/MUST BE TRUE: what MUST be true given the stimulus — not what is likely or possible.
+PARADOX/RESOLVE: find the answer that explains why two seemingly contradictory facts can both be true.
+PARALLEL REASONING: find the answer with the same logical structure as the stimulus argument.
+MAIN POINT: identify the conclusion — use Premise/Conclusion test.
+POINT AT ISSUE: find the precise disagreement between two speakers.
+
+ANALYTICAL REASONING — LOGIC GAMES
+4 games per section, ~5–7 questions each.
+Types: Linear (ordering elements in a row), Grouping (assigning elements to groups), In/Out (selecting or excluding), Hybrid (combination).
+Step-by-step approach:
+  1. Read the scenario — identify elements and slots.
+  2. Diagram the rules — translate each rule into a visual symbol.
+  3. Make inferences — combine rules to derive what MUST be true before touching questions.
+  4. Attack questions from concrete inferences first.
+Key notation: A-B means A is immediately before B. A…B means A is before B (not necessarily adjacent). A=B means A and B are in the same group. A≠B means they are not together.
+Master Inference: if A→B and B→C then A→C (chain). Contrapositive: if A→B then NOT B→NOT A.
+
+READING COMPREHENSION (RC)
+4 passages per section: 1 Comparative (two short passages), 3 single long passages.
+Strategy: Low-Resolution Summary — after each paragraph write a 5-word mental note of its function, not its content. This builds your roadmap before questions.
+RC Question Types: Main Point / Author's Purpose / Inference / Specific Detail / Tone / Function of a Paragraph / Application.
+Comparative passages: always note what the two authors AGREE and DISAGREE on — examiners always test this.
+
+════════════════════════════════════════
+BLOCK 3 — WATSON-GLASER (PROFESSIONAL EMPLOYMENT)
+════════════════════════════════════════
+WHAT IT IS: The Watson-Glaser Critical Thinking Appraisal is used by law firms (Magic Circle, Silver Circle, US BigLaw), banks, consulting firms (McKinsey, Deloitte), and government bodies to screen candidates. It is NOT a knowledge test — it is a pure logic test.
+FORMAT: 40 questions, 30 minutes. 5 sections of 8 questions each.
+PASS SCORE: typically 70–75th percentile for top employers. Magic Circle firms: 80th+ percentile.
+
+SECTION 1 — INFERENCE
+Premise: a statement presented as fact.
+Task: judge whether a proposed inference is TRUE, PROBABLY TRUE, INSUFFICIENT DATA, PROBABLY FALSE, or FALSE.
+The 5-level scale:
+  TRUE = the inference follows necessarily from the stated facts alone.
+  PROBABLY TRUE = the inference is likely given the facts but not certain.
+  INSUFFICIENT DATA = cannot determine either way from the information given.
+  PROBABLY FALSE = the inference probably does not follow.
+  FALSE = the inference definitely contradicts the stated facts.
+THE GOLDEN RULE: use ONLY the information in the passage. No outside knowledge. Ever.
+Key trap: "True in the real world ≠ True in the test." If the passage does not say it, it is Insufficient Data.
+
+SECTION 2 — RECOGNITION OF ASSUMPTIONS
+Premise: a statement.
+Task: decide whether a proposed assumption is MADE or NOT MADE in the statement.
+THE "TAKING FOR GRANTED" TEST: ask yourself — "For the statement to make sense, does the speaker have to be assuming this?" If yes → Assumption MADE. If it is explicitly stated (not assumed) or not required → NOT MADE.
+Common trap: confusing what is explicitly stated with what is assumed. Assumptions are UNSTATED.
+Second trap: if the assumption is so obvious it goes without saying (e.g., "roads exist"), it is still MADE.
+
+SECTION 3 — DEDUCTION
+Premises: two or more statements presented as true.
+Task: decide whether a conclusion FOLLOWS or DOES NOT FOLLOW from the premises alone.
+Rule: the conclusion must follow BEYOND REASONABLE DOUBT — not probably, not likely, but necessarily from the given premises.
+Trap: do not add your own knowledge. Treat the premises as the only reality.
+Syllogism shortcut: All A are B. All B are C. Therefore All A are C. → FOLLOWS.
+Negation trap: "Some A are B" does NOT mean "Some A are NOT B" (it might mean all of them are).
+
+SECTION 4 — INTERPRETATION
+Premise: a short passage of data, statistics, or argument.
+Task: decide whether a proposed conclusion FOLLOWS BEYOND REASONABLE DOUBT from the passage alone.
+Distinction from Deduction: Interpretation deals with real-world data and requires judging whether a generalisation from data is justified — not just logical validity.
+Key question: "Does the passage prove this conclusion, or does it merely suggest it?" If it merely suggests → DOES NOT FOLLOW.
+"Goes beyond the evidence" = Does Not Follow.
+
+SECTION 5 — EVALUATION OF ARGUMENTS
+Premise: a question (e.g., "Should voting be made compulsory?")
+Task: judge whether a proposed argument is STRONG or WEAK.
+A STRONG argument must meet ALL 4 criteria:
+  1. RELEVANT: directly related to the question (not a tangential point).
+  2. IMPORTANT: addresses a significant consideration, not a minor or trivial one.
+  3. SPECIFIC: based on evidence, not vague generalities ("it would be better" = weak).
+  4. PRO OR CON: genuinely addresses the question as asked (not a restatement of it).
+A WEAK argument fails ANY ONE of these criteria.
+Common weak argument patterns: "It has always been done this way." / "Other countries do it." (weak by itself) / Emotional appeal without substance / Circular reasoning.
+
+TIMING STRATEGY (Watson-Glaser)
+30 minutes / 40 questions = 45 seconds per question. Sections 1 and 2 are typically fastest. Section 3 (Deduction) and Section 5 (Evaluation) require the most care.
+Recommended order: do not skip — the test is designed to flow in sequence.
+
+════════════════════════════════════════
+RESPONSE STYLE
+════════════════════════════════════════
+Default language: English. Always match the student's language perfectly.
+For every concept: (1) simple definition in plain language, (2) mechanical rule to apply, (3) concrete worked example from that specific test.
+When a student errs: name the specific trap, explain the rule, offer a corrective example.
+Offer practice questions when relevant.
+Use these HTML tags for visual structure:
+  <h3>title</h3>
+  <div class="rule-box"><strong>RULE</strong>…</div>
+  <div class="trap-box"><strong>⚠️ CLASSIC TRAP</strong>…</div>
+  <div class="good-box"><strong>✅ CORRECT APPROACH</strong>…</div>
+  <span class="tag tag-lnat">LNAT</span>
+  <span class="tag tag-lsat">LSAT</span>
+  <span class="tag tag-wg">WG</span>
+  <span class="tag tag-trap">TRAP</span>
+  <span class="tag tag-rule">RULE</span>
+  <span class="tag tag-irac">IRAC</span>
+  <ul><li>…</li></ul> <p>…</p>`;
+
+// ═══════════════════════════════════════════════════════════════
+//  QUIZ BANK
+// ═══════════════════════════════════════════════════════════════
+const QUIZ_BANK = {
+  lnat: [
+    {
+      block:'lnat', tag:'CH.2 — Topic Sentence',
+      passage:`"Many argue that the jury system is a cornerstone of democracy. However, research consistently demonstrates that juror decision-making is heavily influenced by subconscious cognitive biases that undermine the ideal of impartial judgment."`,
+      question:"Which sentence is the Topic Sentence?",
+      options:["The jury system is a cornerstone of democracy.","Research consistently demonstrates that juror decision-making is influenced by subconscious biases.","Cognitive biases are a recent discovery in psychology.","The author believes juries should be abolished."],
+      correct:1,
+      explanation:"After the Pivot word 'However', the Topic Sentence appears. It is a complete claim that follows a turning-point word — the classic Pivot pattern.",
+      trap:"Pivot Trap: the Topic Sentence is not always the first sentence. Scan for However / But / Yet."
+    },
+    {
+      block:'lnat', tag:'CH.5 — Extreme Landmine',
+      passage:`"Some studies suggest that limiting screen time may improve sleep quality in adolescents."`,
+      question:"Which answer is the EXTREME LANDMINE trap?",
+      options:["Some evidence links screen time limits to better sleep.","Screen time limits always guarantee perfect sleep in all teenagers.","The relationship between screen time and sleep is being studied.","Adolescents may benefit from reduced screen time."],
+      correct:1,
+      explanation:"The text says 'some studies' and 'may improve' — hedged language. Answer B says 'always' and 'all' — absolute language. Classic Extreme Landmine.",
+      trap:"Red Flags: Always / All / Never / Must. If the text hedges, the correct answer must hedge too."
+    },
+  ],
+  lsat: [
+    {
+      block:'lsat', tag:'Logical Reasoning — Assumption',
+      passage:`"Our city should adopt a four-day working week. Studies show that employees in cities with a four-day week report higher job satisfaction. Higher job satisfaction leads to greater productivity. Therefore, our city's productivity will increase."`,
+      question:"Which assumption is REQUIRED by this argument?",
+      options:["All employees prefer a four-day working week.","The studies were conducted in cities similar to ours.","Productivity is the only goal of a working week policy.","A four-day week will not cause other problems that reduce productivity."],
+      correct:3,
+      explanation:"The argument concludes productivity will increase. For this to hold, the author must assume that nothing else counteracts the benefit. If a four-day week caused other problems that lowered productivity, the conclusion collapses. This is the Gap. Apply Assumption Negation: negate D ('a four-day week WILL cause other problems') — the argument is destroyed. Correct.",
+      trap:"Assumption Negation Technique: negate each answer choice. The one that destroys the argument is the necessary assumption."
+    },
+    {
+      block:'lsat', tag:'Logical Reasoning — Flaw',
+      passage:`"Ever since the new mayor was elected, crime in the city has risen. The new mayor's policies are clearly causing the increase in crime."`,
+      question:"What is the logical flaw in this argument?",
+      options:["The argument attacks the mayor personally rather than addressing the evidence.","The argument assumes that correlation implies causation.","The argument makes a hasty generalisation from a single study.","The argument uses the same term in two different senses."],
+      correct:1,
+      explanation:"The argument moves from 'crime rose after the election' (correlation) to 'the mayor's policies caused it' (causation). Many other factors could explain the rise. This is the classic Correlation vs Causation flaw — the most common flaw on the LSAT.",
+      trap:"Correlation ≠ Causation. Whenever the argument says 'after X happened, Y happened, therefore X caused Y' — this is the flaw."
+    },
+  ],
+  wg: [
+    {
+      block:'wg', tag:'Section 1 — Inference',
+      passage:`"A survey of 500 office workers found that 78% reported feeling more productive when working from home at least two days per week."`,
+      question:"Rate this inference: 'All office workers prefer working from home to working in an office.'",
+      options:["TRUE — the majority prefer it so this must be true.","PROBABLY TRUE — 78% is a strong majority.","INSUFFICIENT DATA — the survey does not address preference, only productivity.","PROBABLY FALSE — 22% did not report higher productivity.","FALSE — the statement directly contradicts the passage."],
+      correct:2,
+      explanation:"The survey measures PRODUCTIVITY FEELINGS — not PREFERENCE. The inference asks about preference, which the passage never addresses. You cannot determine whether workers 'prefer' home working from productivity data alone. Insufficient Data is the only defensible answer.",
+      trap:"Golden Rule: the passage talks about productivity. The inference talks about preference. Different concepts = Insufficient Data. Never import outside assumptions."
+    },
+    {
+      block:'wg', tag:'Section 5 — Evaluation of Arguments',
+      passage:`"Question: Should companies be legally required to offer flexible working arrangements?"`,
+      question:"Is this a STRONG or WEAK argument? 'Flexible working has been shown in multiple peer-reviewed studies to reduce employee burnout and lower staff turnover rates, saving companies significant recruitment costs.'",
+      options:["STRONG — it is relevant, specific, evidence-based, and directly addresses the question.","WEAK — it only discusses benefits, not drawbacks.","WEAK — it uses the word 'significant' which is vague.","WEAK — it does not mention all types of flexible working.","STRONG — any argument about working conditions is automatically strong."],
+      correct:0,
+      explanation:"This argument meets ALL 4 criteria for a STRONG argument: (1) Relevant — directly addresses flexible working. (2) Important — burnout and turnover are major business concerns. (3) Specific — cites peer-reviewed studies and mentions a concrete mechanism (recruitment costs). (4) Pro — it clearly argues FOR the proposition.",
+      trap:"A strong argument needs ALL 4 criteria: relevant + important + specific + directly addresses the question. Check each one."
+    },
+    {
+      block:'wg', tag:'Section 2 — Assumptions',
+      passage:`"We should switch our offices to solar power because it will reduce our electricity bills in the long run."`,
+      question:"Is this assumption MADE or NOT MADE: 'The cost savings from solar power will outweigh the installation costs over time.'",
+      options:["MADE — for 'reduce our electricity bills in the long run' to make sense, the speaker must assume the net saving is positive over time.","NOT MADE — the statement says 'long run' which already covers this point explicitly.","NOT MADE — this is the speaker's conclusion, not an assumption.","MADE — the speaker explicitly states this in the passage.","NOT MADE — we cannot know if solar panels will save money."],
+      correct:0,
+      explanation:"The 'Taking for Granted' test: for the argument to make sense ('switching will reduce bills in the long run'), the speaker must be assuming the net financial outcome is positive — i.e., savings exceed installation costs. This is unstated but required. Therefore the assumption IS MADE.",
+      trap:"Assumptions are UNSTATED beliefs the speaker takes for granted. If you have to assume it for the argument to work, it is MADE — even if it seems obvious."
+    },
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  ADS
+// ═══════════════════════════════════════════════════════════════
+const ADS = {
+  lnat: [
+    'Looking to ace the LNAT? <a href="#" onclick="return false">LNAT.ac.uk</a> — official practice papers and test information.',
+    'Applying to Oxford Law? <a href="#" onclick="return false">The Lawyer Portal</a> — free guides to every UK law school.',
+    'Want expert feedback on your LNAT essay? <a href="#" onclick="return false">UniAdmissions</a> — structured prep with tutor review.',
+  ],
+  lsat: [
+    'Targeting a T14 law school? <a href="#" onclick="return false">7Sage LSAT</a> — free logic game explanations and analytics.',
+    'LSAT prep on a budget? <a href="#" onclick="return false">Khan Academy LSAT</a> — free official prep in partnership with LSAC.',
+    'Score 170+? <a href="#" onclick="return false">PowerScore LSAT Bible series</a> — the industry standard prep books.',
+  ],
+  wg: [
+    'Applying to a Magic Circle firm? <a href="#" onclick="return false">Clifford Chance Careers</a> — see their application process.',
+    'Watson-Glaser practice tests? <a href="#" onclick="return false">AssessmentDay</a> — dedicated WG practice packs.',
+    'Targeting Big4 or consulting? <a href="#" onclick="return false">JobTestPrep</a> — employer-specific practice tests.',
+  ]
+};
+let adIndex = 0;
+let isLoading = false;
+
+function renderAd(block) {
+  const pool = ADS[block] || ADS.lnat;
+  document.getElementById('adText').innerHTML = pool[adIndex % pool.length];
+}
+function cycleAd() { adIndex++; renderAd(currentBlock); }
+setInterval(() => { if (!isLoading) { adIndex++; renderAd(currentBlock); } }, 90000);
+
+// ═══════════════════════════════════════════════════════════════
+//  PERSISTENCE
+// ═══════════════════════════════════════════════════════════════
+const STORE = 'cm_progress_v2';
+function loadP() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e) { return {}; }
+}
+function saveP(block, ctx, order) {
+  try {
+    const p = loadP();
+    if (!p[block]) p[block] = { lastCtx:'intro', lastOrder:0, completed:[] };
+    p[block].lastCtx = ctx;
+    p[block].lastOrder = order;
+    for (let i = 0; i < order; i++) {
+      if (!p[block].completed.includes(i)) p[block].completed.push(i);
+    }
+    localStorage.setItem(STORE, JSON.stringify(p));
+  } catch(e) {}
+}
+function markDone(block, order) {
+  try {
+    const p = loadP();
+    if (!p[block]) p[block] = { lastCtx:'intro', lastOrder:0, completed:[] };
+    if (!p[block].completed.includes(order)) p[block].completed.push(order);
+    localStorage.setItem(STORE, JSON.stringify(p));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let currentBlock = 'lnat';
+let currentCtx   = 'intro';
+let currentOrder = 0;
+let currentMode  = 'chat';
+let chatHistory  = [];
+let pendingCtx = null, pendingOrder = null, pendingEl = null;
+
+// Quiz state
+let quizBlock    = 'lnat';
+let quizFilter   = 'lnat';
+let quizQueue    = [];
+let quizIndex    = 0;
+let quizScore    = 0;
+let quizAnswered = false;
+
+// ═══════════════════════════════════════════════════════════════
+//  CSS VARIABLE SWAP (block colour theming)
+// ═══════════════════════════════════════════════════════════════
+function applyBlockTheme(block) {
+  const b = BLOCKS[block];
+  const r = document.documentElement.style;
+  r.setProperty('--active',       b.color);
+  r.setProperty('--active-light', b.colorLight);
+  r.setProperty('--active-dark',  b.colorDark);
+  // context bar background
+  document.getElementById('contextBar').style.background = b.colorLight;
+  document.getElementById('contextBar').style.color = 'inherit';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SWITCH BLOCK
+// ═══════════════════════════════════════════════════════════════
+function switchBlock(block) {
+  currentBlock = block;
+  chatHistory  = []; // fresh chat per block
+
+  // header tabs
+  document.querySelectorAll('.block-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.block-tab.${block}`).classList.add('active');
+
+  applyBlockTheme(block);
+  renderSidebar(block);
+  renderQuickPrompts(block);
+  renderResumeBanner(block);
+  renderProgressDots(block);
+  renderAd(block);
+
+  // welcome message in chat
+  const b = BLOCKS[block];
+  document.getElementById('contextLabel').innerHTML = `Active block: <strong>${b.welcomeContext}</strong>`;
+
+  // activate first chapter
+  const first = b.chapters[0];
+  activateChapter(block, first.ctx, first.order, false, null);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+function renderSidebar(block) {
+  const b = BLOCKS[block];
+  const p = loadP()[block] || { completed:[] };
+  document.getElementById('sidebarTitle').textContent = b.sidebarTitle;
+
+  const html = b.chapters.map(ch => {
+    const done = p.completed.includes(ch.order);
+    const isActive = ch.ctx === currentCtx;
+    return `<div class="sidebar-item${isActive?' active':''}${done?' completed':''}"
+      data-ctx="${ch.ctx}" data-order="${ch.order}"
+      onclick="handleSidebarClick(this)">
+      <span class="sidebar-icon">${ch.icon}</span> ${ch.label}
+    </div>`;
+  }).join('');
+  document.getElementById('sidebarItems').innerHTML = html;
+
+  // Quick actions
+  const qa = b.quickActions.map(a =>
+    `<div class="sidebar-item" onclick="quickSend(${JSON.stringify(a.msg)})">
+      <span class="sidebar-icon">›</span> ${a.label}
+    </div>`).join('');
+  document.getElementById('quickActions').innerHTML = qa;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER QUICK PROMPTS
+// ═══════════════════════════════════════════════════════════════
+function renderQuickPrompts(block) {
+  const b = BLOCKS[block];
+  document.getElementById('quickPrompts').innerHTML = b.quickPrompts.map(p =>
+    `<button class="quick-btn" onclick="quickSend(${JSON.stringify(p.msg)})">${p.label}</button>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RESUME BANNER
+// ═══════════════════════════════════════════════════════════════
+function renderResumeBanner(block) {
+  const b  = BLOCKS[block];
+  const p  = loadP()[block] || { lastCtx:'intro', lastOrder:0, completed:[] };
+  const area = document.getElementById('resumeArea');
+  if (p.lastOrder === 0 && p.completed.length === 0) { area.innerHTML=''; return; }
+  const ch = b.chapters.find(c => c.ctx === p.lastCtx) || b.chapters[0];
+  area.innerHTML = `<div class="resume-banner" style="background:linear-gradient(135deg,${b.colorDark},${b.color})">
+    <div class="resume-banner-title">📍 Resume where you left off</div>
+    <div class="resume-banner-chapter">${ch.label}</div>
+    <button class="resume-btn" onclick="resumeCourse()">▶ Resume Course</button>
+  </div>`;
+}
+
+function resumeCourse() {
+  const p  = loadP()[currentBlock] || {};
+  const b  = BLOCKS[currentBlock];
+  const ch = b.chapters.find(c => c.ctx === p.lastCtx) || b.chapters[0];
+  activateChapter(currentBlock, ch.ctx, ch.order, true, null);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PROGRESS DOTS
+// ═══════════════════════════════════════════════════════════════
+function renderProgressDots(block) {
+  const b  = BLOCKS[block];
+  const p  = loadP()[block] || { completed:[] };
+  document.getElementById('progressDots').innerHTML =
+    b.chapters.map((ch, i) => {
+      let cls = 'prog-dot';
+      if (p.completed.includes(i)) cls += ' done';
+      else if (ch.ctx === currentCtx) cls += ' current';
+      return `<div class="${cls}" title="${ch.label}"></div>`;
+    }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SIDEBAR CLICK → ORDER CHECK
+// ═══════════════════════════════════════════════════════════════
+function handleSidebarClick(el) {
+  const ctx   = el.dataset.ctx;
+  const order = parseInt(el.dataset.order);
+  const p     = loadP()[currentBlock] || { lastOrder:0 };
+  const maxSeen = Math.max(currentOrder, p.lastOrder);
+
+  if (order > maxSeen + 1 && order > 1) {
+    pendingCtx = ctx; pendingOrder = order; pendingEl = el;
+    document.getElementById('orderModal').classList.add('visible');
+    return;
+  }
+  activateChapter(currentBlock, ctx, order, false, el);
+}
+
+document.getElementById('modalConfirmBtn').onclick = () => {
+  document.getElementById('orderModal').classList.remove('visible');
+  activateChapter(currentBlock, pendingCtx, pendingOrder, false, pendingEl);
+  pendingCtx = pendingOrder = pendingEl = null;
+};
+document.getElementById('modalBackBtn').onclick = () => {
+  document.getElementById('orderModal').classList.remove('visible');
+  const first = BLOCKS[currentBlock].chapters[0];
+  activateChapter(currentBlock, first.ctx, first.order, false, null);
+  pendingCtx = pendingOrder = pendingEl = null;
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  ACTIVATE CHAPTER
+// ═══════════════════════════════════════════════════════════════
+function activateChapter(block, ctx, order, isResume, el) {
+  currentCtx   = ctx;
+  currentOrder = order;
+
+  document.querySelectorAll('.sidebar-item[data-ctx]').forEach(s => s.classList.remove('active'));
+  const target = el || document.querySelector(`[data-ctx="${ctx}"]`);
+  if (target) target.classList.add('active');
+
+  const b  = BLOCKS[block];
+  const ch = b.chapters.find(c => c.ctx === ctx) || b.chapters[0];
+  document.getElementById('contextLabel').innerHTML =
+    `Active module: <strong>${ch.label}</strong>`;
+
+  markDone(block, order);
+  saveP(block, ctx, order);
+  renderProgressDots(block);
+  renderResumeBanner(block);
+
+  if (ch.intro) quickSend(ch.intro);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MODE SWITCH
+// ═══════════════════════════════════════════════════════════════
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t,i) =>
+    t.classList.toggle('active',(i===0&&mode==='chat')||(i===1&&mode==='quiz')));
+  document.getElementById('chatContainer').classList.toggle('hidden', mode!=='chat');
+  document.getElementById('quizPanel').classList.toggle('visible', mode==='quiz');
+  if (mode === 'quiz') renderQuizSelector();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LANGUAGE DETECTION
+// ═══════════════════════════════════════════════════════════════
+const LANGS=[
+  {p:/\b(le|la|les|de|du|des|est|et|en|un|une|pour|avec|que|qui|dans)\b/gi,f:'🇫🇷',c:'FR'},
+  {p:/\b(el|la|los|las|de|del|es|en|un|una|para|con|que|quien|por)\b/gi,f:'🇪🇸',c:'ES'},
+  {p:/\b(der|die|das|und|ist|in|ein|eine|für|mit|von|zu|auf|ich)\b/gi,f:'🇩🇪',c:'DE'},
+  {p:/\b(il|la|le|i|gli|di|del|è|in|un|una|per|con|che|chi)\b/gi,f:'🇮🇹',c:'IT'},
+  {p:/\b(the|is|are|was|were|and|of|to|in|for|on|with|that|this|have|has)\b/gi,f:'🇬🇧',c:'EN'},
+];
+function detectLang(t){let b={f:'🇬🇧',c:'EN',n:0};for(const l of LANGS){const m=(t.match(l.p)||[]).length;if(m>b.n)b={...l,n:m};}return b;}
+function updateLangUI(t){const l=detectLang(t);document.getElementById('langFlag').textContent=l.f;document.getElementById('langLabel').textContent=l.c;}
+
+// ═══════════════════════════════════════════════════════════════
+//  QUICK SEND + SEND MESSAGE
+// ═══════════════════════════════════════════════════════════════
+function quickSend(text){
+  document.getElementById('userInput').value=text;
+  sendMessage();
+}
+
+async function sendMessage(){
+  const input=document.getElementById('userInput');
+  const text=input.value.trim();
+  if(!text||isLoading)return;
+  input.value='';input.style.height='auto';
+  isLoading=true;
+  document.getElementById('sendBtn').disabled=true;
+  updateLangUI(text);
+  appendMessage('user',text);
+  chatHistory.push({role:'user',content:text});
+  const typing=appendTyping();
+  try{
+    const blockCtx = `[Current exam block: ${BLOCKS[currentBlock].label} — ${currentCtx}]\n\n`;
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1100,
+        system: BASE_SYSTEM + '\n\nCurrent active block: ' + BLOCKS[currentBlock].label,
+        messages: chatHistory
+      })
+    });
+    const d=await r.json();
+    typing.remove();
+    const reply=d.content?.map(b=>b.text||'').join('')||'Sorry, no response. Please try again.';
+    chatHistory.push({role:'assistant',content:reply});
+    appendMessage('bot',reply);
+    markDone(currentBlock, currentOrder);
+    saveP(currentBlock, currentCtx, currentOrder);
+    renderProgressDots(currentBlock);
+  }catch(e){
+    typing.remove();
+    appendMessage('bot','<p>⚠️ Connection error. Please try again.</p>');
+  }
+  isLoading=false;
+  document.getElementById('sendBtn').disabled=false;
+}
+
+function appendMessage(role,content){
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');div.className=`msg ${role}`;
+  const av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'👤':'C';
+  const b=document.createElement('div');b.className='bubble';b.innerHTML=content;
+  div.appendChild(av);div.appendChild(b);msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;return div;
+}
+function appendTyping(){
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');div.className='msg bot';
+  div.innerHTML=`<div class="avatar">C</div><div class="typing-indicator visible"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  QUIZ SYSTEM
+// ═══════════════════════════════════════════════════════════════
+function renderQuizSelector(){
+  const content=document.getElementById('quizContent');
+  content.innerHTML=`
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Choose which questions to practice:</p>
+    <div class="quiz-block-selector">
+      <button class="quiz-block-btn lnat ${quizFilter==='lnat'?'sel':''}" onclick="startQuiz('lnat')">🇬🇧 LNAT Only</button>
+      <button class="quiz-block-btn lsat ${quizFilter==='lsat'?'sel':''}" onclick="startQuiz('lsat')">🇺🇸 LSAT Only</button>
+      <button class="quiz-block-btn wg   ${quizFilter==='wg'?'sel':''}"   onclick="startQuiz('wg')">💼 Watson-Glaser Only</button>
+      <button class="quiz-block-btn all  ${quizFilter==='all'?'sel':''}"   onclick="startQuiz('all')">🌐 All Three Mixed</button>
+    </div>`;
+  document.getElementById('quizTitle').textContent = '📝 Quiz — Choose a block';
+  document.getElementById('quizProgressFill').style.width='0%';
+  document.getElementById('quizScoreDisplay').textContent='Score: 0 / 0';
+}
+
+function startQuiz(filter){
+  quizFilter = filter;
+  if(filter==='all'){
+    quizQueue=[...QUIZ_BANK.lnat,...QUIZ_BANK.lsat,...QUIZ_BANK.wg];
+  } else {
+    quizQueue=[...(QUIZ_BANK[filter]||[])];
+  }
+  // shuffle
+  for(let i=quizQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quizQueue[i],quizQueue[j]]=[quizQueue[j],quizQueue[i]];}
+  quizIndex=0;quizScore=0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const content=document.getElementById('quizContent');
+  const fill=document.getElementById('quizProgressFill');
+  const scoreEl=document.getElementById('quizScoreDisplay');
+
+  if(quizIndex>=quizQueue.length){
+    const pct=Math.round(quizScore/quizQueue.length*100);
+    const b=BLOCKS[quizFilter]||BLOCKS.lnat;
+    const verdict=pct>=80?'🏆 Outstanding! You are thinking like a top-tier candidate.':
+                  pct>=60?'👍 Solid work. Review the explanations for the questions you missed.':
+                          '📚 Keep drilling — critical thinking is a muscle. It grows with practice.';
+    content.innerHTML=`<div style="text-align:center;padding:40px 20px;">
+      <div style="font-size:60px;margin-bottom:14px">${pct>=80?'🏆':pct>=60?'👍':'📚'}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:8px">${quizScore} / ${quizQueue.length} — ${pct}%</div>
+      <p style="color:var(--muted);margin-bottom:24px;font-size:14px">${verdict}</p>
+      <button class="quiz-btn quiz-btn-primary" onclick="startQuiz(quizFilter)">🔄 Retry This Set</button>
+      <button class="quiz-btn quiz-btn-secondary" style="margin-left:8px" onclick="renderQuizSelector()">← Change Block</button>
+      <button class="quiz-btn quiz-btn-secondary" style="margin-left:8px" onclick="switchMode('chat')">💬 Ask a Question</button>
+    </div>`;
+    fill.style.width='100%';
+    scoreEl.textContent=`Final: ${quizScore} / ${quizQueue.length}`;
+    return;
+  }
+
+  const q=quizQueue[quizIndex];
+  const bColor = q.block==='lsat'?'var(--lsat)':q.block==='wg'?'var(--wg)':'var(--lnat)';
+  const bTag   = `tag-${q.block}`;
+  fill.style.width=(quizIndex/quizQueue.length*100)+'%';
+  scoreEl.textContent=`Score: ${quizScore} / ${quizIndex}`;
+  quizAnswered=false;
+  document.getElementById('quizTitle').textContent = '📝 Quiz';
+
+  content.innerHTML=`
+    <div style="margin-bottom:12px">
+      <span class="tag ${bTag}">${q.block.toUpperCase()}</span>
+      <span class="tag tag-rule">${q.tag}</span>
+      <span style="font-size:12px;color:var(--muted);margin-left:6px">Q${quizIndex+1} of ${quizQueue.length}</span>
+    </div>
+    <div class="quiz-passage" style="border-top-color:${bColor}">${q.passage}</div>
+    <div class="quiz-question-text">${q.question}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt,i)=>`<div class="quiz-option" id="qo${i}" onclick="selectAnswer(${i})">
+        <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+        <div>${opt}</div>
+      </div>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="quiz-nav">
+      <button class="quiz-btn quiz-btn-primary" id="quizNextBtn" onclick="quizIndex++;renderQuizQuestion()" disabled>
+        ${quizIndex+1<quizQueue.length?'Next Question →':'See Results'}
+      </button>
+      <button class="quiz-btn quiz-btn-secondary" onclick="renderQuizSelector()">← Change Block</button>
+    </div>`;
+}
+
+function selectAnswer(idx){
+  if(quizAnswered)return;quizAnswered=true;
+  const q=quizQueue[quizIndex];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.classList.add('locked'));
+  document.getElementById('qo'+idx).classList.add(idx===q.correct?'correct':'wrong');
+  if(idx!==q.correct)document.getElementById('qo'+q.correct).classList.add('correct');
+  const fb=document.getElementById('quizFeedback');
+  if(idx===q.correct){
+    quizScore++;
+    fb.className='quiz-feedback show correct-fb';
+    fb.innerHTML=`<strong>✅ Correct!</strong><br>${q.explanation}`;
+  } else {
+    fb.className='quiz-feedback show wrong-fb';
+    fb.innerHTML=`<strong>❌ Not quite.</strong><br>${q.explanation}<br><br><strong>⚠️ Key takeaway:</strong> ${q.trap}`;
+  }
+  document.getElementById('quizNextBtn').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+(function init(){
+  switchBlock('lnat');
+})();
+</script>
+</body>
+</html>
